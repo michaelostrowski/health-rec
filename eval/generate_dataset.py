@@ -109,13 +109,14 @@ def create_synthetic_dataset(
     num_samples: int,
     situation_type: str,
     detail_level: str,
+    name: str,
 ) -> List[Dict[str, Any]]:
     """Create synthetic dataset from services."""
     llm = ChatOpenAI(model="gpt-4o", temperature=0.7)
     prompt = ChatPromptTemplate.from_template(query_generation_template)
 
     chain = (
-        {
+        {  # type: ignore
             "context": RunnablePassthrough(),
             "situation_instruction": RunnablePassthrough(),
             "detail_level": RunnablePassthrough(),
@@ -132,7 +133,10 @@ def create_synthetic_dataset(
     random_services = random.sample(services, num_samples)
 
     for context_service in random_services:
-        context = f"Service {str(context_service.get('id', ''))}:\n{context_service.get('PublicName', 'Unnamed Service')}\n{context_service.get('Description', 'No description available')}"
+        if "gta" in name:
+            context = f"Service {str(context_service.get('id', ''))}:\n{context_service.get('name', 'Unnamed Service')}\n{context_service.get('description', 'No description available')}"
+        else:
+            context = f"Service {str(context_service.get('id', ''))}:\n{context_service.get('PublicName', 'Unnamed Service')}\n{context_service.get('Description', 'No description available')}"
 
         # Set situation instruction based on the specified type
         if situation_type == "emergency":
@@ -228,6 +232,7 @@ def main() -> None:
         num_samples=args.num_samples,
         situation_type=args.situation_type,
         detail_level=args.detail_level,
+        name=args.name,
     )
 
     # Save the synthetic dataset to disk
